@@ -3,31 +3,25 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
 interface FieldErrors {
-  name?: string;
   email?: string;
   password?: string;
-  confirmPassword?: string;
 }
 
-export function Register() {
+export function LoginPage() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { login } = useAuth();
 
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
   const validate = (): boolean => {
     const errs: FieldErrors = {};
-    if (!name.trim()) errs.name = "Name is required";
     if (!email.trim()) errs.email = "Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = "Enter a valid email";
-    if (password.length < 6) errs.password = "Password must be at least 6 characters";
-    if (password !== confirmPassword) errs.confirmPassword = "Passwords do not match";
+    if (!password) errs.password = "Password is required";
     setFieldErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -38,7 +32,7 @@ export function Register() {
     if (!validate()) return;
 
     setSubmitting(true);
-    const err = await register(name, email, password);
+    const err = await login(email, password);
     if (err) {
       setError(err);
       setSubmitting(false);
@@ -50,20 +44,9 @@ export function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <h1>Create account</h1>
+        <h1>Log in</h1>
         <form onSubmit={handleSubmit} noValidate>
           {error && <div className="error">{error}</div>}
-
-          <label htmlFor="name">Name</label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(e) => { setName(e.target.value); setFieldErrors((p) => ({ ...p, name: undefined })); }}
-            className={fieldErrors.name ? "input-error" : ""}
-            autoComplete="name"
-          />
-          {fieldErrors.name && <span className="field-error">{fieldErrors.name}</span>}
 
           <label htmlFor="email">Email</label>
           <input
@@ -83,28 +66,17 @@ export function Register() {
             value={password}
             onChange={(e) => { setPassword(e.target.value); setFieldErrors((p) => ({ ...p, password: undefined })); }}
             className={fieldErrors.password ? "input-error" : ""}
-            autoComplete="new-password"
+            autoComplete="current-password"
           />
           {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
 
-          <label htmlFor="confirmPassword">Confirm Password</label>
-          <input
-            id="confirmPassword"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => { setConfirmPassword(e.target.value); setFieldErrors((p) => ({ ...p, confirmPassword: undefined })); }}
-            className={fieldErrors.confirmPassword ? "input-error" : ""}
-            autoComplete="new-password"
-          />
-          {fieldErrors.confirmPassword && <span className="field-error">{fieldErrors.confirmPassword}</span>}
-
           <button type="submit" disabled={submitting}>
-            {submitting ? "Creating account..." : "Register"}
+            {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
 
         <p className="alt-link">
-          Already have an account? <Link to="/login">Log in</Link>
+          Don't have an account? <Link to="/register">Register</Link>
         </p>
       </div>
     </div>

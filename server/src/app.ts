@@ -1,17 +1,32 @@
-import { Router } from "express";
-import { ProjectController } from "../controllers/ProjectController";
-import { TaskController } from "../controllers/TaskController";
-import { AuthController } from "../controllers/AuthController";
-import { authMiddleware } from "../middleware/auth";
+import express, { type Express } from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import authRoutes from "./routes/auth";
+import projectRoutes from "./routes/projects";
+import { projectTasksRouter, taskRouter } from "./routes/tasks";
+import { errorHandler } from "./middleware/errorHandler";
 
-const router = Router();
+dotenv.config();
 
-// Public routes
-router.use("/auth", AuthController.router);
+const app: Express = express();
 
-// Protected routes
-router.use(authMiddleware);
-router.use("/projects", ProjectController.router);
-router.use("/tasks", TaskController.router);
+// Middleware
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-export default router;
+// Health check
+app.get("/health", (_req, res) => {
+  res.json({ success: true, message: "Server is healthy" });
+});
+
+// Routes
+app.use("/api/auth", authRoutes);
+app.use("/api/projects", projectRoutes);
+app.use("/api/projects/:id/tasks", projectTasksRouter);
+app.use("/api/tasks", taskRouter);
+
+// Error handler (must be last)
+app.use(errorHandler);
+
+export default app;

@@ -1,7 +1,7 @@
-import { UserModel } from "../models/User";
-import { ProjectModel } from "../models/Project";
-import { ProjectMemberModel } from "../models/ProjectMember";
-import { TaskModel } from "../models/Task";
+import { UserModel } from "../types/User";
+import { ProjectModel } from "../types/Project";
+import { ProjectMemberModel } from "../types/ProjectMember";
+import { TaskModel } from "../types/Task";
 import type { TaskStatus, Priority } from "../../../shared/types";
 
 export const db = {

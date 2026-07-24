@@ -1,118 +1,40 @@
-import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
 import { useTaskFilters } from "../hooks/useTaskFilters";
-import { useToast } from "../context/ToastContext";
-import { projectsApi } from "../api/projects";
-import { tasksApi } from "../api/tasks";
+import { useProjectDetail } from "../hooks/useProjectDetail";
 import { Skeleton } from "../components/Skeleton";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { FilterBar } from "../components/FilterBar";
 import { KanbanBoard } from "../components/KanbanBoard";
 import { TaskDrawer } from "../components/TaskDrawer";
 import { CreateTaskModal } from "../components/CreateTaskModal";
-import type { ProjectWithMembers, Task, CreateTaskDTO } from "../types";
 
-export function ProjectDetail() {
+export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { toast } = useToast();
-
-  const [project, setProject] = useState<ProjectWithMembers | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
-  const [createOpen, setCreateOpen] = useState(false);
-
-  useEffect(() => {
-    if (!id) return;
-    Promise.all([projectsApi.getOne(id), tasksApi.list(id)]).then(
-      ([projRes, taskRes]) => {
-        if (projRes.success && projRes.data) {
-          setProject(projRes.data);
-        } else {
-          setError(projRes.message || "Project not found");
-        }
-        if (taskRes.success && taskRes.data) {
-          setTasks(taskRes.data);
-        }
-        setLoading(false);
-      }
-    );
-  }, [id]);
-
-  const memberNames = useMemo(() => {
-    if (!project) return new Map<string, string>();
-    return new Map(
-      project.members.map((m) => {
-        const name = m.userId === user?.id ? user.name : m.userId.slice(0, 8);
-        return [m.userId, name];
-      })
-    );
-  }, [project, user]);
+  const {
+    project,
+    tasks,
+    loading,
+    error,
+    deleteOpen,
+    deleting,
+    selectedTask,
+    createOpen,
+    setDeleteOpen,
+    setCreateOpen,
+    memberNames,
+    handleTaskClick,
+    handleDrawerClose,
+    handleTaskUpdate,
+    handleTaskDelete,
+    handleReorderTasks,
+    handleCreateTask,
+    handleDeleteProject,
+    isOwner,
+  } = useProjectDetail(id);
 
   const { filters, filtered, update: updateFilter, reset: resetFilters, activeCount } =
     useTaskFilters(tasks);
-
-  const handleTaskClick = useCallback((task: Task) => {
-    setSelectedTask(task);
-  }, []);
-
-  const handleDrawerClose = useCallback(() => {
-    setSelectedTask(null);
-  }, []);
-
-  const handleTaskUpdate = useCallback(
-    (updated: Task) => {
-      setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      setSelectedTask((prev) => (prev?.id === updated.id ? updated : prev));
-      toast("success", "Task updated");
-    },
-    [toast]
-  );
-
-  const handleTaskDelete = useCallback(
-    (taskId: string) => {
-      setTasks((prev) => prev.filter((t) => t.id !== taskId));
-      setSelectedTask(null);
-      toast("success", "Task deleted");
-    },
-    [toast]
-  );
-
-  const handleCreateTask = async (dto: CreateTaskDTO): Promise<string | null> => {
-    if (!id) return "No project ID";
-    const res = await tasksApi.create(id, dto);
-    if (res.success && res.data) {
-      setTasks((prev) => [...prev, res.data!]);
-      toast("success", "Task created");
-      return null;
-    }
-    const msg = res.message || "Failed to create task";
-    toast("error", msg);
-    return msg;
-  };
-
-  const handleDelete = async () => {
-    if (!id) return;
-    setDeleting(true);
-    const res = await projectsApi.delete(id);
-    if (res.success) {
-      toast("success", "Project deleted");
-      navigate("/dashboard");
-    } else {
-      setError(res.message || "Failed to delete");
-      toast("error", res.message || "Failed to delete project");
-      setDeleting(false);
-      setDeleteOpen(false);
-    }
-  };
-
-  const isOwner = project?.ownerId === user?.id;
 
   if (loading) {
     return (
@@ -198,7 +120,7 @@ export function ProjectDetail() {
         tasks={filtered}
         memberNames={memberNames}
         onTaskClick={handleTaskClick}
-        onReorder={(updated) => setTasks(updated)}
+        onReorder={handleReorderTasks}
       />
 
       <TaskDrawer
@@ -227,7 +149,7 @@ export function ProjectDetail() {
         message={`Are you sure you want to delete "${project.name}"? All tasks will be removed.`}
         confirmLabel={deleting ? "Deleting..." : "Delete"}
         danger
-        onConfirm={handleDelete}
+        onConfirm={handleDeleteProject}
         onCancel={() => setDeleteOpen(false)}
       />
     </div>

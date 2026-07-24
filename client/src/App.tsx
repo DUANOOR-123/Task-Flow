@@ -3,10 +3,10 @@ import { AuthProvider } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ProtectedRoute } from "./components/ProtectedRoute";
-import { Login } from "./pages/Login";
-import { Register } from "./pages/Register";
-import { Dashboard } from "./pages/Dashboard";
-import { ProjectDetail } from "./pages/ProjectDetail";
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ProjectDetailPage } from "./pages/ProjectDetailPage";
 import { useAuth } from "./hooks/useAuth";
 import "./index.css";
 
@@ -46,13 +46,13 @@ export default function App() {
           <ToastProvider>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
               <Route
                 path="/dashboard"
                 element={
                   <ProtectedRoute>
-                    <Dashboard />
+                    <DashboardPage />
                   </ProtectedRoute>
                 }
               />
@@ -60,7 +60,7 @@ export default function App() {
                 path="/projects/:id"
                 element={
                   <ProtectedRoute>
-                    <ProjectDetail />
+                    <ProjectDetailPage />
                   </ProtectedRoute>
                 }
               />

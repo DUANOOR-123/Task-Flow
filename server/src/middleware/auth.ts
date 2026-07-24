@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
-import type { AuthPayload, ApiResponse } from "../../../shared/types";
+import type { AuthPayload } from "../../../shared/types";
+import { createErrorResponse } from "../utils/response";
 
 export interface AuthRequest extends Request {
   user?: AuthPayload;
@@ -14,7 +15,7 @@ export const authenticate = (
   const header = req.headers.authorization;
 
   if (!header || !header.startsWith("Bearer ")) {
-    const response: ApiResponse = { success: false, message: "No token provided" };
+    const response = createErrorResponse("No token provided");
     res.status(401).json(response);
     return;
   }
@@ -29,7 +30,7 @@ export const authenticate = (
     req.user = decoded;
     next();
   } catch {
-    const response: ApiResponse = { success: false, message: "Invalid token" };
+    const response = createErrorResponse("Invalid token");
     res.status(401).json(response);
   }
 };
